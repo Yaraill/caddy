@@ -464,3 +464,14 @@ func Test_isCaddyfile(t *testing.T) {
 		})
 	}
 }
+
+func TestParseEnvFileUnicodeSpace(t *testing.T) {
+	got, err := parseEnvFile(strings.NewReader("A=1\n\u00a0\n\u00a0B=2\u00a0\nC=\"3\u00a0\"\u00a0\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{"A": "1", "B": "2", "C": "3\u00a0"}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("expected %q, got %q", want, got)
+	}
+}
